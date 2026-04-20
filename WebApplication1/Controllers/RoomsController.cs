@@ -75,7 +75,7 @@ public class RoomsController: ControllerBase
 
     
     [HttpGet]
-    public IActionResult GetAll([FromQuery] string? lastName)
+    public IActionResult GetAll()
     {
         return Ok(rooms.Select(e => new RoomDto
         {
@@ -88,6 +88,50 @@ public class RoomsController: ControllerBase
             IsActive = e.IsActive
         }));
     }
+
+    [HttpGet("{id:int}")]
+    public IActionResult GetById(int id)
+    {
+        var room = rooms.FirstOrDefault(e => e.Id == id);
+        
+        if (room is null)
+        {
+            return NotFound($"room with id {id} not found");
+        }
+        
+        
+        return Ok(new RoomDto
+        {
+            Id = room.Id,
+            Name = room.Name,
+            BuildingCode = room.BuildingCode,
+            Floor = room.Floor,
+            Capacity = room.Capacity,
+            HasProjector = room.HasProjector,
+            IsActive = room.IsActive
+        });
+    }
+    [HttpGet("/building/{buildingCode:}")]
+    public IActionResult GetByBuildingCode(string buildingCode)
+    {
+        var filteredRooms = rooms.Where(e => e.BuildingCode == buildingCode).ToList();
+        if (!filteredRooms.Any())
+            return NotFound($"room with buildingCode {buildingCode} not found");
+        
+        return Ok(filteredRooms.Select(e => new RoomDto
+        {
+            Id = e.Id,
+            Name = e.Name,
+            BuildingCode = e.BuildingCode,
+            Floor = e.Floor,
+            Capacity = e.Capacity,
+            HasProjector = e.HasProjector,
+            IsActive = e.IsActive
+        }));
+        
+        
+    }
+
 
 
 
