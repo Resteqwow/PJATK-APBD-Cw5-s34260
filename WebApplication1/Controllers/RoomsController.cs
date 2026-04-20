@@ -75,9 +75,28 @@ public class RoomsController: ControllerBase
 
     
     [HttpGet]
-    public IActionResult GetAll()
+    public IActionResult GetAll(
+        [FromQuery] int? capacity,
+        [FromQuery] bool? hasProjector,
+        [FromQuery] bool? isActive
+    )
     {
-        return Ok(rooms.Select(e => new RoomDto
+
+        var query = rooms;
+
+
+        if (capacity.HasValue )
+            query = query.Where(e => e.Capacity >= capacity.Value).ToList();
+        if (hasProjector.HasValue)
+            query = query.Where(e => e.HasProjector == hasProjector.Value).ToList();
+        if (isActive.HasValue)
+            query = query.Where(e => e.IsActive == isActive.Value).ToList();
+        
+        
+        if (!query.Any())
+            return NotFound($"all rooms filtered out");
+        
+        return Ok(query.Select(e => new RoomDto
         {
             Id = e.Id,
             Name = e.Name,
@@ -116,7 +135,7 @@ public class RoomsController: ControllerBase
     {
         var filteredRooms = rooms.Where(e => e.BuildingCode == buildingCode).ToList();
         if (!filteredRooms.Any())
-            return NotFound($"room with buildingCode {buildingCode} not found");
+            return NotFound($"no rooms with buildingCode {buildingCode}");
         
         return Ok(filteredRooms.Select(e => new RoomDto
         {
@@ -128,10 +147,8 @@ public class RoomsController: ControllerBase
             HasProjector = e.HasProjector,
             IsActive = e.IsActive
         }));
-        
-        
     }
-
+    
 
 
 
