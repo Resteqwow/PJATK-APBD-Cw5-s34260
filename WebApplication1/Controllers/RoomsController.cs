@@ -148,6 +148,47 @@ public class RoomsController: ControllerBase
             IsActive = e.IsActive
         }));
     }
+
+    [HttpPost]
+    public IActionResult Add( CreateRoomDto dto)
+    {
+        var room = new Room()
+        {
+            Id = rooms.Max(e => e.Id) + 1,
+            Name = dto.Name,
+            BuildingCode = dto.BuildingCode,
+            Floor = dto.Floor,
+            Capacity = dto.Capacity, 
+            HasProjector = dto.HasProjector ?? false,
+            IsActive = dto.IsActive
+        };
+        
+        rooms.Add(room);
+        
+        return CreatedAtAction(nameof(GetById), new { id = room.Id }, room);
+
+    }
+
+    [HttpPut("{id:int}")]
+    public IActionResult Update(int id, UpdateRoomDto dto)
+    {
+        var room = rooms.FirstOrDefault(e => e.Id == id);
+
+        if (room is null)
+        {
+            return NotFound($"Student with id {id} not found");
+        }
+        
+        room.Name = dto.Name ?? room.Name;
+        room.BuildingCode = dto.BuildingCode ?? room.BuildingCode;
+        room.Floor = dto.Floor ?? room.Floor;
+        room.Capacity= dto.Capacity ?? room.Capacity;
+        room.HasProjector = dto.HasProjector ?? room.HasProjector;
+        room.IsActive = dto.IsActive ?? room.IsActive;
+
+        return NoContent();
+
+    }
     
 
 
